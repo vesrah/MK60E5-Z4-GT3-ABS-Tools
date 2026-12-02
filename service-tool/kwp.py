@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""KWP2000 service layer for the Z4 GT3 (DSC60, ZB 6769162) web tool.
+"""KWP2000 service layer for the Z4 GT3 (ZB 6769162) web tool.
 
 Two transports with the same .request(payload) -> body contract:
 

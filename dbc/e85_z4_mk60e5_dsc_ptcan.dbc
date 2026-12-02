@@ -1,0 +1,319 @@
+VERSION ""
+
+NS_ :
+
+BS_:
+
+BU_: DSC DME EGS SMG KOMBI LWS Tester
+
+BO_ 339 ASC1_Status_Torque_Speed: 8 DSC
+ SG_ AscTorqueReductionRequest : 0|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ MsrTorqueRaiseRequest : 1|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ AscPassive : 2|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ AscShiftInfluence : 3|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ BrakeLightSwitch : 4|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ Lamp_Channel1 : 5|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ Lamp_BrakeEbv : 6|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ Lamp_Abs : 7|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ Lamp_Dsc : 8|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ RegulationActive : 9|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ VehicleSpeedInvalid : 10|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ VehicleSpeed : 11|13@1+ (0.0625,0) [0|511.9375] "km/h" Vector__XXX
+ SG_ TorqueRequest_ASC : 24|8@1+ (0.390625,0) [0|99.609375] "%" Vector__XXX
+ SG_ TorqueRequest_MSR : 32|8@1+ (0.390625,0) [0|99.609375] "%" Vector__XXX
+ SG_ CanLevelMarker : 40|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ TorqueRequest_ASC_Slow : 48|8@1+ (0.390625,0) [0|99.609375] "%" Vector__XXX
+ SG_ Const_b56 : 56|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ Lamp_Channel5 : 57|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ DscAscDisabledLatched : 58|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ Const_b59 : 59|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ RpaLampState : 60|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ Reversing : 62|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ SwitchInputOk : 63|1@1+ (1,0) [0|1] "" Vector__XXX
+
+BO_ 496 ASC2_WheelSpeeds: 8 DSC
+ SG_ WheelSpeed_FL : 0|13@1+ (0.0625,0) [0|511.9375] "km/h" Vector__XXX
+ SG_ WheelTolMux : 13|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ WheelTolLearned : 15|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ WheelSpeed_FR : 16|13@1+ (0.0625,0) [0|511.9375] "km/h" Vector__XXX
+ SG_ WheelTolValue_b0 : 30|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ WheelSpeed_RL : 32|13@1+ (0.0625,0) [0|511.9375] "km/h" Vector__XXX
+ SG_ WheelTolValue_b2 : 45|3@1+ (1,0) [0|7] "" Vector__XXX
+ SG_ WheelSpeed_RR : 48|13@1+ (0.0625,0) [0|511.9375] "km/h" Vector__XXX
+ SG_ WheelTolValue_b5 : 61|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ WheelTolPresent : 63|1@1+ (1,0) [0|1] "" Vector__XXX
+
+BO_ 499 ASC3_Yaw_Accel: 8 DSC
+ SG_ YawRateCode : 0|6@1+ (1,0) [0|63] "" Vector__XXX
+ SG_ YawRateMagnitude : 6|9@1+ (0.12223,0) [0|62.45953] "deg/s" Vector__XXX
+ SG_ YawRateSign : 15|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ Const_b16 : 16|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ Const_b17 : 17|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ Const_b18 : 18|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ Const_b20 : 20|4@1+ (1,0) [0|15] "" Vector__XXX
+ SG_ LongitudinalAccel : 24|10@1+ (0.0033333,-1.70333) [-1.70333|1.7066359] "g" Vector__XXX
+ SG_ AycActive : 34|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ Const_b35 : 35|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ Const_b36 : 36|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ LateralAccel : 38|10@1+ (0.0048937,-2.50558) [-2.50558|2.5006751] "g" Vector__XXX
+ SG_ Const_b48 : 48|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ DscFailedLatched : 56|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ Const_b57 : 57|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ Const_b58 : 58|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ StandstillValid : 59|1@1+ (1,0) [0|1] "" Vector__XXX
+
+BO_ 504 ASC4_BrakePressure: 8 DSC
+ SG_ Const_b0 : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ Const_b8 : 8|3@1+ (1,0) [0|7] "" Vector__XXX
+ SG_ Const_b11 : 11|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ Const_b12 : 12|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ Const_b13 : 13|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ Const_b14 : 14|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ Const_b15 : 15|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ BrakePressure : 16|8@1+ (1,0) [0|255] "bar" Vector__XXX
+ SG_ Const_b24 : 24|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ Const_b26 : 26|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ Const_b28 : 28|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ Const_b30 : 30|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ Const_b32 : 32|16@1+ (1,0) [0|65535] "" Vector__XXX
+ SG_ Const_b48 : 48|16@1+ (1,0) [0|65535] "" Vector__XXX
+
+BO_ 1944 CCP_DTO: 8 DSC
+ SG_ DTO_Data : 0|64@1+ (1,0) [0|1.844674407e+19] "" Vector__XXX
+
+BO_ 501 LWS1_SteeringAngle: 8 LWS
+ SG_ SteerAngleMagnitude : 0|15@1+ (0.04394,0) [0|1439.78198] "deg" DSC
+ SG_ SteerAngleSign : 15|1@1+ (1,0) [0|1] "" DSC
+ SG_ SteerRateMagnitude : 16|15@1+ (0.04394,0) [0|1439.78198] "deg/s" DSC
+ SG_ SteerRateSign : 31|1@1+ (1,0) [0|1] "" DSC
+ SG_ Unused_b32 : 32|8@1+ (1,0) [0|255] "" DSC
+ SG_ SensorStatus : 40|4@1+ (1,0) [0|15] "" DSC
+ SG_ AliveCounter : 44|4@1+ (1,0) [0|15] "" DSC
+ SG_ Unused_b48 : 48|16@1+ (1,0) [0|65535] "" DSC
+
+BO_ 790 DME1_Engine: 8 DME
+ SG_ EngineSpeedError : 1|1@1+ (1,0) [0|1] "" DSC
+ SG_ AscAcknowledge : 2|1@1+ (1,0) [0|1] "" DSC
+ SG_ TorqueInterventionState : 4|2@1+ (1,0) [0|3] "" DSC
+ SG_ TorqueIndexed : 8|8@1+ (0.390625,0) [0|99.609375] "%" DSC
+ SG_ EngineSpeed : 16|16@1+ (0.15625,0) [0|10239.84375] "rpm" DSC
+ SG_ TorqueIndicated : 32|8@1+ (0.390625,0) [0|99.609375] "%" DSC
+ SG_ TorqueLoss : 40|8@1+ (0.390625,0) [0|99.609375] "%" DSC
+ SG_ Unused_b56 : 56|8@1+ (1,0) [0|255] "" DSC
+
+BO_ 809 DME2_Engine: 8 DME
+ SG_ MuxValue : 0|6@1+ (1,0) [0|63] "" DSC
+ SG_ MuxSelector : 6|2@1+ (1,0) [0|3] "" DSC
+ SG_ DrivelineOpen_Manual : 24|1@1+ (1,0) [0|1] "" DSC
+ SG_ Unused_b28 : 28|1@1+ (1,0) [0|1] "" DSC
+ SG_ Unused_b29 : 29|3@1+ (1,0) [0|7] "" DSC
+ SG_ Unused_b32 : 32|8@1+ (1,0) [0|255] "" DSC
+ SG_ PedalValue : 40|8@1+ (0.390625,0) [0|99.609375] "%" DSC
+ SG_ Unused_b51 : 51|3@1+ (1,0) [0|7] "" DSC
+ SG_ Unused_b56 : 56|8@1+ (1,0) [0|255] "" DSC
+
+BO_ 1085 AMT1_Gearbox: 8 SMG
+ SG_ Gear : 0|3@1+ (1,0) [0|7] "" DSC
+ SG_ ShiftActive : 3|1@1+ (1,0) [0|1] "" DSC
+
+BO_ 1087 EGS1_Gearbox: 8 EGS
+ SG_ Gear : 0|3@1+ (1,0) [0|7] "" DSC
+ SG_ ShiftActive : 3|1@1+ (1,0) [0|1] "" DSC
+ SG_ ConverterClutchState : 6|2@1+ (1,0) [0|3] "" DSC
+ SG_ GearboxVariantBit : 42|1@1+ (1,0) [0|1] "" DSC
+
+BO_ 1324 Ignored_52C: 8 Vector__XXX
+ SG_ Unused_b1 : 1|1@1+ (1,0) [0|1] "" DSC
+ SG_ Unused_b2 : 2|3@1+ (1,0) [0|7] "" DSC
+ SG_ Unused_b6 : 6|2@1+ (1,0) [0|3] "" DSC
+ SG_ Unused_b12 : 12|4@1+ (1,0) [0|15] "" DSC
+ SG_ Unused_b24 : 24|8@1+ (1,0) [0|255] "" DSC
+ SG_ Unused_b32 : 32|8@1+ (1,0) [0|255] "" DSC
+ SG_ Unused_b40 : 40|6@1+ (1,0) [0|63] "" DSC
+
+BO_ 1552 KOMBI_VehicleIdent: 8 KOMBI
+ SG_ Vin0_hi : 4|4@1+ (1,0) [0|15] "" DSC
+ SG_ Vin1 : 8|8@1+ (1,0) [0|255] "" DSC
+ SG_ Vin2 : 16|8@1+ (1,0) [0|255] "" DSC
+ SG_ Vin3 : 24|8@1+ (1,0) [0|255] "" DSC
+ SG_ Vin4 : 32|8@1+ (1,0) [0|255] "" DSC
+
+BO_ 1555 KOMBI2_Odometer_Clock: 8 KOMBI
+ SG_ Odometer : 0|16@1+ (10,0) [0|655350] "km" DSC
+ SG_ ClockMinutes : 24|16@1+ (1,0) [0|65535] "" DSC
+
+BO_ 1557 KOMBI3_Status: 8 KOMBI
+ SG_ TrailerMode : 9|1@1+ (1,0) [0|1] "" DSC
+ SG_ WiperState : 16|6@1+ (1,0) [0|63] "" DSC
+ SG_ Reverse_Manual : 23|1@1+ (1,0) [0|1] "" DSC
+ SG_ AmbientTemp : 24|8@1+ (1,0) [0|255] "" DSC
+
+BO_ 1943 CCP_CRO: 8 Tester
+ SG_ CRO_Data : 0|64@1+ (1,0) [0|1.844674407e+19] "" DSC
+
+CM_ "BMW E85 Z4 ABS/DSC module (Continental MK60E5, stock road-car software AN_RAE00026). Node DSC = this module. PT-CAN: 5 frames sent, 10 received; the E46-generation matrix (ASC1 / ASC2 / ASC3, DME1 / DME2, LWS1), not the E9x matrix of the M3 and not the motorsport profile of the Z4 GT3. After a cold start the module sends none of its four data frames until the engine frame 0x329 has reported CAN level 0x11 (byte 0 = 0x11, received once); until then its only traffic is five remote frames on 0x610. Every field of the firmware's message table is listed: fields it discards and transmitted fields with a fixed value are included and say so. The frames it sends carry no checksum and no alive counter. Scaling is given where it is established; other fields are raw. Derived from the decompiled firmware, not from a bus capture; nothing here is bench-checked. Times assume the 10 ms control cycle. The bit rate was not derived from the image; the E46-generation PT-CAN runs at 500 kbit/s. Fault references are the firmware's internal fault numbers unless marked DTC. Names in comments (csi_..., tcs_..., 0x10....) are the disassembly project's symbols and RAM addresses. Byte/bit numbering 0-based, little-endian (Intel).";
+CM_ BO_ 339 "DSC status, lamps, torque requests and vehicle speed, to the engine and gearbox. Seven fields (0.0, 0.1, 3.0, 4.0, 6.0, 7.1, 7.2) are replaced by an output override while a diagnostic session has the channel armed. Sent by this module, every control cycle (10 ms).";
+CM_ SG_ 339 AscTorqueReductionRequest "Torque reduction request to the engine: bit 7 of 0x102E23, set by the CAN application 0x137D4 while the reduction path runs (0x102781 bit 3); in diagnostic mode an armed output override (channel 0, 0x58408) replaces it. E46: LV_ASC_REQ.";
+CM_ SG_ 339 MsrTorqueRaiseRequest "Drag-torque (MSR) raise request: bit 6 of 0x102E23, set with a non-zero byte 4; in diagnostic mode an armed output override (channel 1, 0x58408) replaces it. E46: LV_MSR_REQ.";
+CM_ SG_ 339 AscPassive "ASR engine intervention inhibited (tcs_inhibit bit 9) and no request running (0x102781 bits 2-3 clear); in diagnostic mode: no override armed on channels 0 and 1. E46: LV_ASC_PASV.";
+CM_ SG_ 339 AscShiftInfluence "Tcs_intervention_flags bit 5: asks the gearbox not to shift. E46: LV_ASC_SW_INT.";
+CM_ SG_ 339 BrakeLightSwitch "Csi_brake_switch_flags bit 7, the brake-light switch as the control reads it. E46: LV_BLS.";
+CM_ SG_ 339 Lamp_Channel1 "Lamp channel 1 (lamp_output_bit_get 0x773C4). E46 position: LV_BAS, brake assist unavailable.";
+CM_ SG_ 339 Lamp_BrakeEbv "Lamp channel 0, the brake / brake-force-distribution failure lamp (GT3 project's channel naming). E46 position: LV_EBV.";
+CM_ SG_ 339 Lamp_Abs "Lamp channel 2, the ABS lamp. E46: LV_ABS_LED.";
+CM_ SG_ 339 Lamp_Dsc "Lamp channel 3, the DSC / traction lamp (steady: off or failed; flashing: control running). E46 position: LV_ASC_REG.";
+CM_ SG_ 339 RegulationActive "Any control running: ABS (abs_ctl_state), brake TCS (tcs_status_flags), ASR (tcs_asr_flags), MSR (tcs_msr_state_flags) or AYC (ayc_status_flags bit 7).";
+CM_ SG_ 339 VehicleSpeedInvalid "Both front wheel speeds unusable (0x10102C bit 7, set by the speed getter; the table calls the speed getter first, so the bit is current).";
+CM_ SG_ 339 VehicleSpeed "Mean of the first two wheel records (front axle), each limited to whl_speed_min..300 km/h; one wheel alone if the other's sensor is faulty; invalid if both are, or DSC state bit 10. E46: VSS. Encoding: u13, 0.0625 km/h per count; 0x1FFF = invalid.";
+CM_ SG_ 339 TorqueRequest_ASC "Torque ceiling of the reduction, fast path (0x102E20): (friction torque + request 0x10277A) x 8 / (5 N) at CAN level 0x11; during an MSR raise it is 0xFF - byte 4; in diagnostic mode an armed output override (channel 2, 0x58408) replaces it. E46: md_ind_asc. Encoding: u8, 1 count = 100/256 % of the engine's standard torque (DME2 selector 3); 0..0xFE = ceiling, 0xFF = no request.";
+CM_ SG_ 339 TorqueRequest_MSR "Torque floor of the drag-torque raise (0x102E22), from 0x102778; in diagnostic mode an armed output override (channel 3, 0x58408) replaces it. E46: md_ind_msr. Encoding: u8, 1 count = 100/256 % of the engine's standard torque (DME2 selector 3); 0 = no request.";
+CM_ SG_ 339 CanLevelMarker "A constant keyed to the CAN level the engine reported in DME2 (0x102E2D). MS4X lists ASC1 byte 5 as unused. Encoding: u8: 0xFF at engine CAN level 0x11, else 0.";
+CM_ SG_ 339 TorqueRequest_ASC_Slow "Torque ceiling of the reduction, slow path (0x102E21), from 0x102778; computed at level 0x11 only; in diagnostic mode an armed output override (channel 4, 0x58408) replaces it. E46: md_ind_asc_lm. Encoding: u8, 1 count = 100/256 % of the engine's standard torque (DME2 selector 3); idle 0xFF at CAN level 0x11, else 0.";
+CM_ SG_ 339 Const_b56 "Fixed value 0.";
+CM_ SG_ 339 Lamp_Channel5 "Lamp channel 5; in diagnostic mode an armed output override (channel 11, 0x58408) replaces it. E46 position: DSC reduced mode.";
+CM_ SG_ 339 DscAscDisabledLatched "A DSC / ASC function is disabled: fault_latched_mask bits 10-12, taken over above 10 km/h (vref > 1000) or with all four wheel sensors faulty, unless DSC state bit 11, and held (0x102E3D bit 3); in diagnostic mode an armed output override (channel 12, 0x58408) replaces it.";
+CM_ SG_ 339 Const_b59 "Fixed value 0.";
+CM_ SG_ 339 RpaLampState "Lamp channel 4 pattern (0x102CB8 + 4). E46: the tyre-pressure (RPA) lamp. Encoding: u2: 0 off, 1 on, 3 warning (pattern code 6 or 7).";
+CM_ SG_ 339 Reversing "Ayc_state_flags bit 3. E46: the vehicle is reversing.";
+CM_ SG_ 339 SwitchInputOk "The input reader 0xA2090 returns 0: input word bit 5 clear with the inputs valid. E46 position: brake-fluid level OK; the pin was not traced here. Encoding: bit, 1 = OK.";
+CM_ BO_ 496 "The four wheel speeds, with each wheel's rolling-radius correction multiplexed over four cycles. Sent by this module, every control cycle (10 ms).";
+CM_ SG_ 496 WheelSpeed_FL "Wheel record 0 (front axle; E90 M3 order: front left). Invalid on sensor fault or DSC state bit 10. Encoding: u13, 0.0625 km/h per count (raw = speed x 4 / 25 of the internal 0.01 km/h), not below whl_speed_min; 0x1FFF = invalid.";
+CM_ SG_ 496 WheelTolMux "The wheel record whose correction the value bits carry. Encoding: u2 = cycle counter & 3.";
+CM_ SG_ 496 WheelTolLearned "Vmo_ctl_flags bits 0 and 1 both set: the wheel-tolerance adaptation is complete.";
+CM_ SG_ 496 WheelSpeed_FR "Wheel record 1 (front right). Encoding: u13, 0.0625 km/h per count (raw = speed x 4 / 25 of the internal 0.01 km/h), not below whl_speed_min; 0x1FFF = invalid.";
+CM_ SG_ 496 WheelTolValue_b0 "Bits 0-1 of the selected wheel's correction byte (wheel record + 0x35, at least 0x80). Encoding: 2 bits, inverted.";
+CM_ SG_ 496 WheelSpeed_RL "Wheel record 2 (rear left). Encoding: u13, 0.0625 km/h per count (raw = speed x 4 / 25 of the internal 0.01 km/h), not below whl_speed_min; 0x1FFF = invalid.";
+CM_ SG_ 496 WheelTolValue_b2 "Bits 2-4 of the correction. Encoding: 3 bits, inverted.";
+CM_ SG_ 496 WheelSpeed_RR "Wheel record 3 (rear right). Encoding: u13, 0.0625 km/h per count (raw = speed x 4 / 25 of the internal 0.01 km/h), not below whl_speed_min; 0x1FFF = invalid.";
+CM_ SG_ 496 WheelTolValue_b5 "Bits 5-6 of the correction. Encoding: 2 bits, inverted.";
+CM_ SG_ 496 WheelTolPresent "The stored byte is not 0xFF.";
+CM_ BO_ 499 "Yaw rate, longitudinal and lateral acceleration, AYC status. During start-up the yaw word is 0x8000 and the lateral field 0x200. Sent by this module, every control cycle (10 ms).";
+CM_ SG_ 499 YawRateCode "Low bits of the yaw word: 1 or 2 together with the sign bit is the status code 0x8001 / 0x8002.";
+CM_ SG_ 499 YawRateMagnitude "Yaw rate magnitude, offset-corrected (csi_yaw_offs_corr): |yaw| x 384 / 16384 of the internal 0.5e-4 rad/s, limited to 511, so 0.1222 deg/s per count. Bits 6-14 of a 16-bit word with the sign in bit 15. The whole word is 0x8000 during start-up, 0x8001 once after a diagnostic inhibit and 0x8002 with the yaw sensor invalid. Same encoding as the E46 MK60.";
+CM_ SG_ 499 YawRateSign "Sign of YawRateMagnitude. With magnitude 0 and YawRateCode 0, 1 or 2 the word is a status code (0x8000 / 0x8001 / 0x8002).";
+CM_ SG_ 499 Const_b16 "Fixed value 0.";
+CM_ SG_ 499 Const_b17 "Fixed value 0.";
+CM_ SG_ 499 Const_b18 "Fixed value 0.";
+CM_ SG_ 499 Const_b20 "Fixed value 0.";
+CM_ SG_ 499 LongitudinalAccel "Longitudinal acceleration from the sensor (csi_ax_diag_sample_get channel 1; E46 computes it from wheel speeds). E46 / MS4X: AX_REF at the same position. Encoding: u10 offset binary: 0x1FF + 3 x ax, limited to 0..0x3FE; 0x3FF = invalid. With ax in 0.01 g (the GT3 project's unit of the corrected sensor value) one count is 0.00333 g.";
+CM_ SG_ 499 AycActive "AYC intervening: ayc_status_flags bit 6 or 7. E46: DSC_REG.";
+CM_ SG_ 499 Const_b35 "Fixed value 0.";
+CM_ SG_ 499 Const_b36 "Fixed value 0.";
+CM_ SG_ 499 LateralAccel "Lateral acceleration (csi_ay_corr). E46 / MS4X: AY_REF at the same position. Encoding: u10 offset binary, 4.894 mg per count: 0x200 + ay x 837 / 4096 of the internal 0.001 g (0x000..0x3FE); 0x200 during start-up, 0x3FF with the lateral sensor invalid.";
+CM_ SG_ 499 Const_b48 "Fixed value 0.";
+CM_ SG_ 499 DscFailedLatched "DSC failed: fault_latched_mask bit 10, taken over above 10 km/h (or all four wheel sensors faulty) unless DSC state bit 11, and held (0x102E3D bit 5).";
+CM_ SG_ 499 Const_b57 "Fixed value 0.";
+CM_ SG_ 499 Const_b58 "Fixed value 0.";
+CM_ SG_ 499 StandstillValid "Csi_ready_flags bit 7 with all four wheel sensors healthy and DSC state bit 10 clear. E46: the standstill window is open.";
+CM_ BO_ 504 "Master-cylinder brake pressure; every other field is a constant. The E46 MK60 does not send this frame. Sent by this module, every control cycle (10 ms).";
+CM_ SG_ 504 Const_b0 "Fixed value 0xFF.";
+CM_ SG_ 504 Const_b8 "Fixed value 0.";
+CM_ SG_ 504 Const_b11 "Fixed value 0.";
+CM_ SG_ 504 Const_b12 "Fixed value 0.";
+CM_ SG_ 504 Const_b13 "Fixed value 0.";
+CM_ SG_ 504 Const_b14 "Fixed value 0.";
+CM_ SG_ 504 Const_b15 "Fixed value 0.";
+CM_ SG_ 504 BrakePressure "Master-cylinder pressure (psens_master_diag_sample_get channel 2). Encoding: u8, 1 bar per count (internal 0.01 bar / 100), 0..0xFE; 0xFF = sample invalid.";
+CM_ SG_ 504 Const_b24 "Fixed value 0.";
+CM_ SG_ 504 Const_b26 "Fixed value 0.";
+CM_ SG_ 504 Const_b28 "Fixed value 0.";
+CM_ SG_ 504 Const_b30 "Fixed value 0.";
+CM_ SG_ 504 Const_b32 "Fixed value 0xFFFF.";
+CM_ SG_ 504 Const_b48 "Fixed value 0xFFFF.";
+CM_ BO_ 1944 "CAN Calibration Protocol answers. Only in diagnostic state 4. Sent by this module, on request only.";
+CM_ SG_ 1944 DTO_Data "CCP data transmission object: command return and data-acquisition frames (two table records).";
+CM_ BO_ 501 "Steering-angle sensor: angle, angular rate, status, counter. Received by this module, timeout 10 cycles (0.1 s). On timeout: fault 0xA0040; angle, rate and status marked invalid.";
+CM_ SG_ 501 SteerAngleMagnitude "Magnitude of the steering-wheel angle in sensor counts, used unscaled (fcan_steer_angle). Sign-magnitude word with the sign in bit 15; the word 0x8000 = invalid. 0.04394 deg per count is the public definition of the sensor (MS4X LWS1), not from the image.";
+CM_ SG_ 501 SteerAngleSign "Sign of the steering-wheel angle; the word 0x8000 = invalid.";
+CM_ SG_ 501 SteerRateMagnitude "Magnitude of the steering-wheel angular rate (-> 0x1010A8). Sign-magnitude word with the sign in bit 15; the word 0x8000 = invalid. 0.04394 deg/s per count is the public definition of the sensor, not from the image.";
+CM_ SG_ 501 SteerRateSign "Sign of the steering-wheel angular rate; the word 0x8000 = invalid.";
+CM_ SG_ 501 Unused_b32 "Received and discarded (empty setter). MS4X: the zero-setting identifier.";
+CM_ SG_ 501 SensorStatus "Steering-sensor state -> fcan_steer_status bits 6-7 (read by the steering-angle monitor). Encoding: u4, low 3 bits: 0-1 valid, 2 not valid, 3 re-initialising, 4-7 internal fault.";
+CM_ SG_ 501 AliveCounter "Must differ from the previous frame's (checked after start-up, with reports enabled): an unchanged value drops the frame and marks angle, rate and status invalid.";
+CM_ SG_ 501 Unused_b48 "Received and discarded (empty setter).";
+CM_ BO_ 790 "Engine: speed, torques, intervention acknowledge. Received by this module, timeout 50 cycles (0.5 s). On timeout: fault 0xA0008.";
+CM_ SG_ 790 EngineSpeedError "Engine-speed signal invalid: marks rpm invalid and starts a 50-cycle timer -> fault 0xA0020. E46: LV_F_N_ENG.";
+CM_ SG_ 790 AscAcknowledge "The engine acknowledges the ASC interface; not 1 for 50 cycles -> fault 0xB0010. E46: LV_ACK_TCS. Encoding: bit, must be 1.";
+CM_ SG_ 790 TorqueInterventionState "State of the engine's torque intervention; 3 for 50 cycles -> fault 0xB0040. E46: SF_TQD. Encoding: u2 (read at CAN level 0x11 only): 0-1 available, 2 limited, 3 not possible.";
+CM_ SG_ 790 TorqueIndexed "Engine torque after interventions (can_dme_trq_0a8). E46: TQI_TQR_CAN. Encoding: u8; stored = raw x N x 32 / 51 minus the loss (x 64 / 164 at another level), N = standard torque.";
+CM_ SG_ 790 EngineSpeed "Engine speed (can_dme_rpm_x2); the gradient is filtered with the constant 0x270FD8F0 = 10 x 65535 x 1000 (the 10 ms cycle). E46: N_ENG. Encoding: u16; stored = raw x 16 / 51 in 0.5 rpm (0.15625 rpm per raw count).";
+CM_ SG_ 790 TorqueIndicated "Torque of the driver's demand path (can_dme_trq_0aa). E46: TQI_CAN. Encoding: u8, as trq_indexed.";
+CM_ SG_ 790 TorqueLoss "Friction torque (can_dme_trq_0a9). E46: TQ_LOSS_CAN. Encoding: u8; stored = raw x N x 32 / 51 (x 64 / 164 at another level).";
+CM_ SG_ 790 Unused_b56 "Received and discarded (empty setter).";
+CM_ BO_ 809 "Engine: multiplexed CAN level / standard torque, clutch, pedal value. Its CAN level 0x11 (byte 0 = 0x11) releases this module's transmitter: after a cold start none of the four data frames is sent until it has been received once. Received by this module, timeout 50 cycles (0.5 s). On timeout: fault 0xA0008; with a manual gearbox the driveline-open flag is marked invalid.";
+CM_ SG_ 809 MuxValue "Selector 0: the engine's CAN level. 0x11 clears this module's transmit inhibit; any other value sets it and fault 0xA0002 (DTC 0x5E11). Selector 3: the standard torque N, which the torque fields of DME1 and ASC1 are scaled with.";
+CM_ SG_ 809 MuxSelector "Selects what MuxValue carries; selectors 1 and 2 are not read.";
+CM_ SG_ 809 DrivelineOpen_Manual "Read only with coded gearbox type 0 (manual): copied to the driveline-open flag (can_sig_invalid_b bit 4) that the automatic's converter state drives. MS4X DME2 byte 3 bit 0: the clutch switch.";
+CM_ SG_ 809 Unused_b28 "Received and discarded (empty setter).";
+CM_ SG_ 809 Unused_b29 "Received and discarded (empty setter).";
+CM_ SG_ 809 Unused_b32 "Received and discarded (empty setter).";
+CM_ SG_ 809 PedalValue "Accelerator pedal position (can_dme_pedal); invalid for 50 cycles -> fault 0xA0020. MS4X: TPS_CAN, 0.390625 % per count. Encoding: u8 counts 0..254, 0xFF = invalid.";
+CM_ SG_ 809 Unused_b51 "Received and discarded (empty setter).";
+CM_ SG_ 809 Unused_b56 "Received and discarded (empty setter).";
+CM_ BO_ 1085 "Automated manual gearbox (SMG): gear, shift in progress. Used with coded gearbox type 6. Received by this module, timeout 50 cycles (0.5 s). On timeout: fault 0xA0010, gear data invalid.";
+CM_ SG_ 1085 Gear "Current gear (0x100FB9), or the target gear (0x100FBA) while shift_active; coded gearbox type 6 only. Encoding: u3: 0 none, 1-6 gear, 7 reverse (stored as 8).";
+CM_ SG_ 1085 ShiftActive "Gear shift in progress (can_gear_src_flags bit 7); with a coded gearbox type other than 6 the frame's arrival sets fault 0xC0002.";
+CM_ BO_ 1087 "Automatic gearbox: gear, shift in progress, converter state. Used with coded gearbox type 1 or 5. Received by this module, timeout 50 cycles (0.5 s). On timeout: fault 0xA0010, gear data and driveline state invalid.";
+CM_ SG_ 1087 Gear "As AMT1, for coded gearbox type 1 or 5. E46: GEAR_INFO. Encoding: u3, as AMT1.";
+CM_ SG_ 1087 ShiftActive "As AMT1, for coded gearbox type 1 or 5. E46: LV_GS.";
+CM_ SG_ 1087 ConverterClutchState "Converter state -> the driveline-open flag (can_sig_invalid_b bit 4). E46: STATE_CC. Encoding: u2: 0-1 open / slipping, 2 locked, 3 invalid.";
+CM_ SG_ 1087 GearboxVariantBit "Must be 0 with coded gearbox type 1 and 1 with type 5; a mismatch (or any other type) sets fault 0xC0002. E46: TCU_TYP.";
+CM_ BO_ 1324 "Received and decoded; every setter and the timeout callback are empty, so the frame is ignored. Received by this module; sender not established. Timeout 50 cycles (0.5 s), with no effect.";
+CM_ SG_ 1324 Unused_b1 "Received and discarded (empty setter).";
+CM_ SG_ 1324 Unused_b2 "Received and discarded (empty setter).";
+CM_ SG_ 1324 Unused_b6 "Received and discarded (empty setter).";
+CM_ SG_ 1324 Unused_b12 "Received and discarded (empty setter).";
+CM_ SG_ 1324 Unused_b24 "Received and discarded (empty setter).";
+CM_ SG_ 1324 Unused_b32 "Received and discarded (empty setter).";
+CM_ SG_ 1324 Unused_b40 "Received and discarded (empty setter).";
+CM_ BO_ 1552 "Instrument cluster: the vehicle-identification excerpt. Received by this module, in answer to its remote frame on this identifier (DLC 8), which it sends 50 cycles into start-up and repeats every 20 cycles while unanswered, five in all; then faults 0xB0004 and 0xB0002 (DTC 0x5E1F).";
+CM_ SG_ 1552 Vin0_hi "High nibble of byte 0 of the vehicle-identification excerpt (nine nibbles in bytes 0-4), compared once per start with the stored one (NVM block 6); a difference sets fault 0xB0002 (DTC 0x5E1F), which switches AYC off and leaves ABS on. The stored copy is replaced only by the steering-angle adjustment routine (KWP $31 21).";
+CM_ SG_ 1552 Vin1 "Vehicle-identification byte 1.";
+CM_ SG_ 1552 Vin2 "Vehicle-identification byte 2.";
+CM_ SG_ 1552 Vin3 "Vehicle-identification byte 3.";
+CM_ SG_ 1552 Vin4 "Vehicle-identification byte 4.";
+CM_ BO_ 1555 "Instrument cluster: odometer and clock. Received by this module, timeout 100 cycles (1.0 s). On timeout: fault 0xB0004; odometer and clock invalid.";
+CM_ SG_ 1555 Odometer "The cluster's distance count (0x102E30). MS4X ICL2: KM_CTR_CAN. Encoding: u16 in 10 km, 0xFFFF = not available.";
+CM_ SG_ 1555 ClockMinutes "Stored x 60 as seconds in can_time_s. MS4X ICL2: the running clock. Encoding: u16, minutes.";
+CM_ BO_ 1557 "Instrument cluster: trailer bit, wiper state, reverse (manual gearbox), ambient temperature. Received by this module, timeout 100 cycles (1.0 s). On timeout: fault 0xB0004; trailer, wiper, reverse and temperature invalid.";
+CM_ SG_ 1557 TrailerMode "Can_2e4_trailer_flags bit 7. E46: LV_TOW, trailer operation; selects the tyre-pressure monitor's alternative mode there.";
+CM_ SG_ 1557 WiperState "Two codes (0x100FD4, 0x100FD3) read by bco_drying_wiper_state: the brake-disc drying function. Encoding: u6: bits 0-3 level (0, 1-4, 5-8; else invalid), bits 4-5 stage 0-3.";
+CM_ SG_ 1557 Reverse_Manual "Read only with coded gearbox type 0 (manual): stored as code 1 in 0x100FD6, which 0x3AFA0 reads where the automatic variants use the gear. By that use the reverse-gear signal (inference).";
+CM_ SG_ 1557 AmbientTemp "Ambient temperature (can_ambient_temp_raw); the scale is the sender's. Encoding: u8 raw; 0xFF and 0x7F = invalid.";
+CM_ BO_ 1943 "CAN Calibration Protocol commands, served in diagnostic state 4 only. Received by this module.";
+CM_ SG_ 1943 CRO_Data "CCP command receive object. The table record has DLC 1; CCP commands are 8 bytes.";
+
+BA_DEF_ BO_ "GenMsgCycleTime" INT 0 65535;
+BA_DEF_DEF_ "GenMsgCycleTime" 0;
+BA_ "GenMsgCycleTime" BO_ 339 10;
+BA_ "GenMsgCycleTime" BO_ 496 10;
+BA_ "GenMsgCycleTime" BO_ 499 10;
+BA_ "GenMsgCycleTime" BO_ 504 10;
+
+VAL_ 339 BrakeLightSwitch 0 "Released" 1 "Pressed" ;
+VAL_ 339 VehicleSpeed 8191 "Invalid" ;
+VAL_ 339 TorqueRequest_ASC 255 "NoRequest" ;
+VAL_ 339 TorqueRequest_MSR 0 "NoRequest" ;
+VAL_ 339 CanLevelMarker 0 "OtherLevel" 255 "Level_0x11" ;
+VAL_ 339 RpaLampState 0 "Off" 1 "On" 3 "Warning" ;
+VAL_ 339 SwitchInputOk 0 "NotOk" 1 "Ok" ;
+VAL_ 496 WheelSpeed_FL 8191 "Invalid" ;
+VAL_ 496 WheelTolMux 0 "FL" 1 "FR" 2 "RL" 3 "RR" ;
+VAL_ 496 WheelSpeed_FR 8191 "Invalid" ;
+VAL_ 496 WheelSpeed_RL 8191 "Invalid" ;
+VAL_ 496 WheelSpeed_RR 8191 "Invalid" ;
+VAL_ 499 YawRateSign 0 "Positive" 1 "Negative" ;
+VAL_ 499 LongitudinalAccel 1023 "Invalid" ;
+VAL_ 499 LateralAccel 1023 "Invalid" ;
+VAL_ 504 BrakePressure 255 "Invalid" ;
+VAL_ 501 SteerAngleSign 0 "Positive" 1 "Negative" ;
+VAL_ 501 SteerRateSign 0 "Positive" 1 "Negative" ;
+VAL_ 501 SensorStatus 0 "Valid" 1 "Valid_1" 2 "NotValid" 3 "Reinitialising" 4 "InternalFault" ;
+VAL_ 790 TorqueInterventionState 0 "Available" 1 "Available_1" 2 "Limited" 3 "NotPossible" ;
+VAL_ 809 MuxSelector 0 "CanLevel" 3 "StandardTorque" ;
+VAL_ 809 PedalValue 255 "Invalid" ;
+VAL_ 1085 Gear 0 "None" 7 "Reverse" ;
+VAL_ 1087 Gear 0 "None" 7 "Reverse" ;
+VAL_ 1087 ConverterClutchState 0 "Open" 1 "Slipping" 2 "Locked" 3 "Invalid" ;
+VAL_ 1555 Odometer 65535 "NotAvailable" ;
+VAL_ 1557 AmbientTemp 127 "Invalid" 255 "Invalid_FF" ;

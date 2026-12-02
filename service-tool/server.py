@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Local bridge server for the Z4 GT3 DSC60 web tool.
+"""Local bridge server for the Z4 GT3 web tool.
 
 Serves the single-page UI and a small JSON API that drives the module over
 KWP2000 (K-line). Runs in mock mode by default so the UI works with no
