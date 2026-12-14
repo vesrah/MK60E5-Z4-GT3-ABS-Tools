@@ -109,7 +109,7 @@
   <section id="valve">
     <div class="card">
       <h2>Hydraulic valve calibration ($31 0x29 / 0x28, $33 status)</h2>
-      <p class="warn">These routines actuate the valves and pump. Run only on a bench with the unit safe to pulse. Refused if a test is already active or the selector is not accepted. Run the outlet-valve learn (0x29) first, then the inlet (0x28); each is sent as <code>31 xx 00</code>.</p>
+      <p class="warn">These routines actuate the valves and pump. Run only on a bench with the unit safe to pulse. Refused if a test is already active or the selector is not accepted. <b>Bleed the system first</b> (see Brake bleeding below): with air in the unit the valve calibration fails. Then run the outlet-valve learn (0x29), then the inlet (0x28); each is sent as <code>31 xx 00</code>.</p>
       <div class="row">
         <button onclick="routine(0x29,'outlet-valve learn')">Outlet-valve learn (0x29)</button>
         <button onclick="routine(0x28,'inlet-valve learn')">Inlet-valve learn (0x28)</button>

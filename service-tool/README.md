@@ -41,7 +41,7 @@ service-tool/requirements.txt`).
 | Read coding | `$23 00 00 FA 03 03` (EEPROM 0x0FA-0x0FC) | none |
 | Read coding (cross-check) | `$22 30 00` (readDataByCommonIdentifier 0x3000) | none |
 | Write coding | `$3D 00 00 FB 03 01 DD` x3 (row, field1, checksum) | `$10 87` + security `0x7F` |
-| Valve calibration | `$31 29 00` outlet-valve learn first, then `$31 28 00` inlet, `$33` status | session; actuates valves |
+| Valve calibration | `$31 29 00` outlet-valve learn first, then `$31 28 00` inlet, `$33` status | session; system bled first; actuates valves |
 | Sensor calibration | `$31 20/21/22/24 00` offsets | stationary |
 | Brake bleeding | `$30 10 07 <valves> <aux> 01 <valves> <aux>`, 104 frames per side; one-shot per wheel `$30 10 07 00 00 FF <valves> 10` | session; runs the pump, pulses the valves |
 | Live data | `$21 0x02/0x05/0x06/0x07` | none |
@@ -117,7 +117,8 @@ also offered for the M3 target over CAN; it has not been verified on that module
 
 Writes, valve routines and bleeding are confirmed in the UI and gated by the module's own
 session, security and stationary checks. Valve calibration actuates the valves
-and pump - bench only. Bleeding runs the pump and pulses the valves for about a
+and pump - bench only - and the brake system must be bled first, or the
+calibration fails. Bleeding runs the pump and pulses the valves for about a
 minute per side; **Stop** sends the all-off frame. Coding writes take effect at the next power-on and the
 checksum is recomputed for you.
 

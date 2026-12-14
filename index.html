@@ -122,7 +122,7 @@
 
   <section id="valve"><div class="card">
     <h2>Valve calibration ($31 0x29 / 0x28, $33)</h2>
-    <p class="warn">Actuates the valves and pump. Bench only. Run the outlet-valve learn (0x29) first, then the inlet (0x28); each is sent as <code>31 xx 00</code>.</p>
+    <p class="warn">Actuates the valves and pump. Bench only. <b>Bleed the system first</b> (see Brake bleeding below): with air in the unit the valve calibration fails. Then run the outlet-valve learn (0x29), then the inlet (0x28); each is sent as <code>31 xx 00</code>.</p>
     <div class="row"><button onclick="routine(0x29,'outlet learn')">Outlet-valve learn (0x29)</button>
       <button onclick="routine(0x28,'inlet learn')">Inlet-valve learn (0x28)</button>
       <button onclick="rstatus(0x29)">Outlet status</button><button onclick="rstatus(0x28)">Inlet status</button></div>
