@@ -5,7 +5,7 @@ const assert = require("node:assert");
 
 global.DTCMAP = {}; global.FAULTINFO = {};
 global.IDENT_LEN = {}; global.IDENT_SRC = {}; global.SW_IDENT_94 = [];
-const { md5, Module, MockKwp, bleedSeq, bleedFrame, actuateFrame, WHEEL_MASK, EXTRA_DTC } = require("../assets/kwp.js");
+const { md5, Module, MockKwp, bleedSeq, bleedFrame, actuateFrame, WHEEL_MASK, EXTRA_DTC, systemStatus } = require("../assets/kwp.js");
 
 const hex = a => Array.from(a, b => b.toString(16).padStart(2, "0")).join("");
 const bytes = s => s.match(/../g).map(x => parseInt(x, 16));
@@ -201,4 +201,41 @@ test("DTCs with no internal decode fall back to the extra name table", async () 
   assert.match(j.dtcs[0].extra, /brake-pad thickness/);
   assert.strictEqual(j.dtcs[0].lamp, "?");
   assert.strictEqual(j.dtcs[1].extra, null);                 // DTCMAP is empty in this test, but 5E59 has no extra name either
+});
+
+test("system status: present faults switch functions off, stored ones only flag them", () => {
+  const info = {
+    "20001": ["wheel-speed FL", "yes", "ABS off, ABS lamp"],
+    "B0002": ["CAN signal", "yes", "ABS off, ABS lamp"],
+    "120080": ["steering never calibrated", "no", "yaw/ay/steering untrusted, DSC off (no ABS lamp)"],
+    "C0040": ["coding checksum", "no", "brake TCS + ASR off (no ABS lamp)"],
+    "D0001": ["group 0xD", "?", "not traced"],
+  };
+  const dtc = (code, status, faults) => ({ dtc: code, status, faults, info: faults.map(f => info[f]) });
+  const by = (s, k) => s.funcs.find(f => f.key === k).state;
+  const part = (s, n) => s.parts.find(p => p.name === n).state;
+
+  let s = systemStatus([]);
+  assert.ok(s.funcs.every(f => f.state === "ok") && s.parts.every(p => p.state === "ok"));
+
+  s = systemStatus([dtc("5D90", 0x60, ["20001"])]);                   // present wheel-speed fault
+  assert.strictEqual(by(s, "abs"), "off");
+  assert.strictEqual(by(s, "tcs"), "off");                             // follows ABS
+  assert.strictEqual(part(s, "Wheel speed FL"), "off");
+  assert.strictEqual(part(s, "Wheel speed FR"), "ok");
+
+  s = systemStatus([dtc("5D90", 0x20, ["20001"])]);                   // stored only
+  assert.strictEqual(by(s, "abs"), "stored");
+
+  s = systemStatus([dtc("5E1F", 0x60, ["B0002", "120080"])]);         // shared DTC: only one candidate is ABS-off
+  assert.strictEqual(by(s, "abs"), "maybe");
+  assert.strictEqual(by(s, "sens"), "maybe");
+  assert.strictEqual(part(s, "Steering"), "maybe");
+  assert.strictEqual(part(s, "CAN"), "maybe");
+
+  s = systemStatus([dtc("5E59", 0x60, ["C0040"]), dtc("5E34", 0x60, ["D0001"])]);
+  assert.strictEqual(by(s, "abs"), "ok");
+  assert.strictEqual(by(s, "tcs"), "off");
+  assert.strictEqual(part(s, "Coding"), "off");
+  assert.deepStrictEqual(s.untraced, ["5E34"]);
 });

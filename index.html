@@ -36,6 +36,7 @@
 
   <div class="tabs">
     <div class="tab active" data-t="generator">Generator</div>
+    <div class="tab" data-t="status">Status</div>
     <div class="tab" data-t="faults">Faults</div>
     <div class="tab" data-t="coding">Coding</div>
     <div class="tab" data-t="valve">Valve cal</div>
@@ -94,6 +95,12 @@
       <div class="output" id="output"><div class="mut">Enter valid tire sizes to generate the message</div></div>
     </div>
   </section>
+
+  <section id="status"><div class="card">
+    <h2>System status</h2>
+    <p>Reads the fault memory ($18) and works out from the decoded faults whether ABS, traction control and brake assist are working, and which parts have a fault. A fault that is present now (status 0x40) switches a function off; a stored one only shows that it was off earlier. Where a DTC stands for several internal faults and only some of them switch a function off, the function is shown as <i>possibly off</i>.</p>
+    <div class="row"><button onclick="readStatus()">Check status</button></div>
+    <div id="status-out"></div></div></section>
 
   <section id="faults"><div class="card">
     <h2>Identification ($1A)</h2>

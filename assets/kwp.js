@@ -390,6 +390,62 @@ function dtcLamp(faults) {
   if (v.includes("yes")) return "depends";
   return v.includes("no") ? "no" : "?";
 }
+// ---- System status: which functions the stored / present faults switch off ----
+// Each check is a test on one internal fault code and its FAULTINFO row [meaning, lamp, effect].
+// A DTC can stand for several internal faults; a check counts as certain only when every
+// candidate behind the DTC trips it, and as possible when only some do.
+const isAbsOff = (f, i) => i[1] === "yes";
+const STATUS_FUNCS = [
+  { key: "abs", name: "ABS", test: isAbsOff,
+    okNote: "no fault that switches ABS off", offNote: "ABS off, ABS lamp (pin 44) on" },
+  { key: "tcs", name: "Traction control (brake TCS + ASR)",
+    test: (f, i) => isAbsOff(f, i) || /brake TCS( \+ ASR)? off/.test(i[2] || ""),
+    okNote: "no fault that switches it off (0x5BA mode 0 only stops the engine-torque cut)",
+    offNote: "brake TCS / ASR off; counted off whenever ABS is off" },
+  { key: "sens", name: "Yaw / lateral accel / steering sensors",
+    test: (f, i) => /untrusted/.test(i[2] || ""),
+    okNote: "trusted", offNote: "marked untrusted (expected until a steering zero cal; see Sensor cal)" },
+  { key: "hba", name: "Brake assist", test: f => f === "110004" || f === "110400" || f === "150004",
+    okNote: "no brake-assist or master-pressure fault", offNote: "brake-assist or master-pressure fault" },
+];
+// Hardware groups, by the internal fault code's group digits.
+const STATUS_PARTS = [
+  ["Wheel speed FL", /^2[0-9A-F]{4}$/], ["Wheel speed FR", /^3[0-9A-F]{4}$/],
+  ["Wheel speed RL", /^4[0-9A-F]{4}$/], ["Wheel speed RR", /^5[0-9A-F]{4}$/],
+  ["Wheel pressure FL", /^1C/], ["Wheel pressure FR", /^1D/], ["Wheel pressure RL", /^1E/], ["Wheel pressure RR", /^1F/],
+  ["Master pressure", /^15[0-9A-F]{4}$/], ["Pump / valve relay", /^6[0-9A-F]{4}$/],
+  ["Valve drivers", /^7[0-9A-F]{4}$/], ["ECU internal", /^1[0-9A-F]{4}$/],
+  ["Hydraulics / USV", /^8[0-9A-F]{4}$/], ["Brake switch / fluid", /^9[0-9A-F]{4}$/],
+  ["CAN", /^[AB][0-9A-F]{4}$/], ["Coding", /^C[0-9A-F]{4}$/], ["Steering", /^12[0-9A-F]{4}$/],
+];
+const STATE_RANK = { ok: 0, stored: 1, maybe: 2, off: 3 };
+
+// dtcs: the Module.readDtcs() list. Returns per-function and per-part states:
+//   off = a present fault certainly trips it, maybe = a present fault may, stored = only a
+//   stored (not present) fault trips it, ok = nothing does. Untraced faults are listed apart.
+function systemStatus(dtcs) {
+  const worse = (a, b) => STATE_RANK[b] > STATE_RANK[a] ? b : a;
+  const judge = (d, test) => {
+    const hits = d.faults.filter((f, k) => test(f, d.info[k] || []));
+    if (!hits.length) return null;
+    const present = (d.status & 0x40) !== 0;
+    return !present ? "stored" : hits.length === d.faults.length ? "off" : "maybe";
+  };
+  const funcs = STATUS_FUNCS.map(c => {
+    let state = "ok"; const why = [];
+    dtcs.forEach(d => { const s = judge(d, c.test); if (s) { state = worse(state, s); why.push({ dtc: d.dtc, state: s }); } });
+    return { key: c.key, name: c.name, state, why, note: state === "ok" ? c.okNote : c.offNote };
+  });
+  const parts = STATUS_PARTS.map(([name, re]) => {
+    let state = "ok"; const why = [];
+    dtcs.forEach(d => { const s = judge(d, f => re.test(f)); if (s) { state = worse(state, s); why.push({ dtc: d.dtc, state: s }); } });
+    return { name, state, why };
+  });
+  // DTCs with no decode, or with a candidate fault whose effect was never traced
+  const untraced = dtcs.filter(d => !d.faults.length || d.info.some(i => (i || [])[1] === "?")).map(d => d.dtc);
+  return { funcs, parts, untraced };
+}
+
 const NRCN = {0x10:"generalReject",0x11:"serviceNotSupported",0x12:"subFuncNotSupported",0x13:"wrongLength",0x22:"conditionsNotCorrect",0x31:"requestOutOfRange",0x33:"securityAccessDenied",0x35:"invalidKey",0x78:"responsePending"};
 const TGT=0x29, sleep=ms=>new Promise(r=>setTimeout(r,ms));
 class KwpError extends Error{constructor(nrc){super(`NRC 0x${nrc.toString(16)} ${NRCN[nrc]||'?'}`);this.nrc=nrc;}}
@@ -936,4 +992,4 @@ class Module {
 }
 
 
-if (typeof module !== "undefined") module.exports = { md5, Module, MockKwp, ktCcpKey, ktCodingKey, ktSeedrev, bleedSeq, bleedFrame, actuateFrame, bleedDesc, WHEEL_MASK, EXTRA_DTC };
+if (typeof module !== "undefined") module.exports = { md5, Module, MockKwp, ktCcpKey, ktCodingKey, ktSeedrev, bleedSeq, bleedFrame, actuateFrame, bleedDesc, WHEEL_MASK, EXTRA_DTC, systemStatus };

@@ -45,3 +45,11 @@
 .byte-hex { color: var(--ok); min-width: 46px; }
 .byte-desc { color: var(--fg); }
 .mut { color: var(--mut); }
+
+/* system status */
+.st-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; margin: 8px 0; }
+.st-chip { border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; font-size: 12.5px; }
+.st-chip b { display: block; font-weight: 600; }
+.st-ok { border-color: var(--ok); } .st-off { border-color: var(--bad); }
+.st-maybe, .st-stored { border-color: var(--warn); }
+.st-func td:first-child { font-weight: 600; white-space: nowrap; }

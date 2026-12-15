@@ -191,6 +191,46 @@ async function readDtcs() {
   }
 }
 
+const STATE_TXT = { ok: ["working", "ok"], off: ["OFF", "bad"], maybe: ["possibly off", "warn"],
+                    stored: ["working (stored fault)", "warn"], na: ["not in this software", "mut"] };
+const PART_TXT = { ok: "no fault", off: "fault present", maybe: "possible fault", stored: "stored fault" };
+
+async function readStatus() {
+  const out = $("#status-out");
+  if (mod.target !== "z4") {
+    out.innerHTML = `<p class="warn">The status check needs the Z4 GT3 fault decode; the M3's codes are shown raw on the Faults tab.</p>`;
+    return;
+  }
+  try {
+    const j = await mod.readDtcs();
+    const st = systemStatus(j.dtcs);
+    const whyTxt = w => w.length ? `<span class="mut"> - DTC ${w.map(x => `0x${x.dtc}${x.state === "stored" ? " (stored)" : ""}`).join(", ")}</span>` : "";
+    const row = (name, state, note, why) => {
+      const [t, c] = STATE_TXT[state];
+      return `<tr><td>${name}</td><td class="${c}">${t}</td><td>${note}${why}</td></tr>`;
+    };
+    let h = `<table class="st-func"><tr><th>function</th><th>state</th><th>why</th></tr>`;
+    st.funcs.forEach(f => {
+      h += row(f.name, f.state, f.note, whyTxt(f.why));
+      if (f.key === "tcs")   // DSC sits after traction control: it is off in the code, whatever the faults
+        h += row("DSC (yaw stability / AYC)", "na", "disabled in the GT3 code in every mode, with or without the sensors", "");
+    });
+    h += `</table>`;
+    h += `<div class="st-grid">` + st.parts.map(p => {
+      const c = STATE_TXT[p.state][1];
+      return `<div class="st-chip st-${p.state}" title="${p.why.map(x => "0x" + x.dtc).join(", ")}"><b>${p.name}</b><span class="${c}">${PART_TXT[p.state]}</span></div>`;
+    }).join("") + `</div>`;
+    if (st.untraced.length)
+      h += `<div class="note">Effect not traced for DTC ${st.untraced.map(d => "0x" + d).join(", ")}: these may switch off something not shown above. See the Faults tab.</div>`;
+    h += `<div class="note" style="color:var(--mut)">${j.count} DTC(s) read. Faults are judged from the decode table; the module's live state is not read. Stored faults are kept until cleared.</div>`;
+    out.innerHTML = h;
+    const abs = st.funcs.find(f => f.key === "abs");
+    log(`status: ABS ${STATE_TXT[abs.state][0]} (${j.count} DTC(s))`, abs.state === "ok" ? "ok" : abs.state === "off" ? "bad" : "warn");
+  } catch (e) {
+    log("status: " + e.message, "bad");
+  }
+}
+
 async function readIdent(id, quiet) {
   try {
     const j = await mod.readIdent(id);

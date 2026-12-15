@@ -37,6 +37,7 @@ service-tool/requirements.txt`).
 | Part number (ZB) | `$1A 80` -> `5A 80 00 00 <ZB: 4 bytes packed BCD> ...` (29 bytes; indices and dates follow) | none; read on connect |
 | Software ID / identification | `$1A 94` -> `5A 94` + 30 bytes (software ID string + binary tail); `$1A 80/8F/90/99` EEPROM ident records | none; read on connect |
 | Read faults | `$18 02 FF FF` -> `58 count [hi lo status]...` | none |
+| System status (hosted page) | `$18 02 FF FF`, judged per function and part from the fault decode | none; Z4 GT3 only |
 | Clear faults | `$14 FF FF` | none (coding DTC returns next power-on) |
 | Read coding | `$23 00 00 FA 03 03` (EEPROM 0x0FA-0x0FC) | none |
 | Read coding (cross-check) | `$22 30 00` (readDataByCommonIdentifier 0x3000) | none |
