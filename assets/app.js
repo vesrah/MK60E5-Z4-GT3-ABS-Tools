@@ -179,10 +179,10 @@ async function readDtcs() {
             return `<div><b>0x${f}</b> ${inf[0] || ''}${inf[2] ? ` <span class="mut">- ${inf[2]}</span>` : ''}</div>`;
           }).join('')
         : d.extra ? `<div>${d.extra}</div>`
-        : '<span class="mut">no decode table for this target</span>';
+        : `<span class="mut">${mod.target === "m3" ? "not in the M3 fault-text table" : "no decode table for this target"}</span>`;
       h += `<tr><td>0x${d.dtc}</td><td>0x${d.status.toString(16)} ${st}</td><td class="${lc}">${lt}</td><td>${rows}</td></tr>`;
     });
-    h += `</table><div class="note" style="color:var(--mut)">status 0x40 = fault currently present; "depends" = the DTC is shared by several internal faults and only some of them switch ABS off.</div>`;
+    h += `</table><div class="note" style="color:var(--mut)">status 0x40 = fault currently present; "depends" = the DTC is shared by several internal faults and only some of them switch ABS off.${mod.target === "m3" ? " M3 texts are BMW's fault-location texts (DSC SGBD); which faults switch ABS off or light the lamp is not traced for the M3." : ""}</div>`;
     if (!j.count) h = `<p class="ok">no stored faults</p>`;
     $("#dtcs").innerHTML = h;
     log(`read ${j.count} DTC(s)`);
@@ -198,7 +198,7 @@ const PART_TXT = { ok: "no fault", off: "fault present", maybe: "possible fault"
 async function readStatus() {
   const out = $("#status-out");
   if (mod.target !== "z4") {
-    out.innerHTML = `<p class="warn">The status check needs the Z4 GT3 fault decode; the M3's codes are shown raw on the Faults tab.</p>`;
+    out.innerHTML = `<p class="warn">The status check needs the Z4 GT3 fault decode; the M3's codes are decoded to BMW's fault texts on the Faults tab, but their effects are not traced.</p>`;
     return;
   }
   try {

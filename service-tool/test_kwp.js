@@ -5,7 +5,7 @@ const assert = require("node:assert");
 
 global.DTCMAP = {}; global.FAULTINFO = {};
 global.IDENT_LEN = {}; global.IDENT_SRC = {}; global.SW_IDENT_94 = [];
-const { md5, Module, MockKwp, bleedSeq, bleedFrame, actuateFrame, WHEEL_MASK, EXTRA_DTC, systemStatus } = require("../assets/kwp.js");
+const { md5, Module, MockKwp, bleedSeq, bleedFrame, actuateFrame, WHEEL_MASK, EXTRA_DTC, M3_DTC_TEXT, systemStatus } = require("../assets/kwp.js");
 
 const hex = a => Array.from(a, b => b.toString(16).padStart(2, "0")).join("");
 const bytes = s => s.match(/../g).map(x => parseInt(x, 16));
@@ -201,6 +201,17 @@ test("DTCs with no internal decode fall back to the extra name table", async () 
   assert.match(j.dtcs[0].extra, /brake-pad thickness/);
   assert.strictEqual(j.dtcs[0].lamp, "?");
   assert.strictEqual(j.dtcs[1].extra, null);                 // DTCMAP is empty in this test, but 5E59 has no extra name either
+});
+
+test("M3 DTCs decode to the SGBD fault texts, with no internal faults or lamp verdict", async () => {
+  const m = new MockKwp();
+  m.dtcs = [[0x5D, 0x90, 0x60], [0xD3, 0x54, 0x20], [0x5D, 0xE0, 0x20], [0x12, 0x34, 0x20]];
+  const j = await new Module(m, {}, "m3").readDtcs();
+  assert.strictEqual(j.dtcs[0].extra, "Wheel speed sensor FL electrical fault");
+  assert.match(j.dtcs[1].extra, /DME\/DDE_1 torque 1 message 168 missing/);   // class-2 CAN timeout numbers
+  assert.strictEqual(j.dtcs[2].extra, M3_DTC_TEXT["5DE0"]);                  // the M3 table, not the Z4 extra names
+  assert.strictEqual(j.dtcs[3].extra, null);
+  for (const d of j.dtcs) { assert.deepStrictEqual(d.faults, []); assert.strictEqual(d.lamp, "?"); }
 });
 
 test("system status: present faults switch functions off, stored ones only flag them", () => {
