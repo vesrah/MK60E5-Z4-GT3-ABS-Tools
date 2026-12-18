@@ -98,7 +98,7 @@
 
   <section id="status"><div class="card">
     <h2>System status</h2>
-    <p>Reads the fault memory ($18) and works out from the decoded faults whether ABS, traction control and brake assist are working, and which parts have a fault. A fault that is present now (status 0x40) switches a function off; a stored one only shows that it was off earlier. Where a DTC stands for several internal faults and only some of them switch a function off, the function is shown as <i>possibly off</i>.</p>
+    <p>Reads the fault memory ($18) and works out from the decoded faults whether ABS, traction control, brake assist (and on the M3, DSC) are working, and which parts have a fault. Each target uses its own fault table: the Z4 GT3's traced from its firmware, the M3's measured on its fault-reaction code. A fault that is present now (status 0x40) switches a function off; a stored one only shows that it was off earlier. Where a DTC stands for several internal faults and only some of them switch a function off, the function is shown as <i>possibly off</i>.</p>
     <div class="row"><button onclick="readStatus()">Check status</button></div>
     <div id="status-out"></div></div></section>
 
@@ -118,32 +118,36 @@
 
   <section id="coding"><div class="card">
     <h2>Vehicle coding ($23 / $3D)</h2>
-    <p>EEPROM 0x0FA–0x0FC. The adjustment session and the 0x7F unlock are done for you (coding key field); effective next power-on.</p>
+    <p class="z4only">EEPROM 0x0FA–0x0FC. The adjustment session and the 0x7F unlock are done for you (coding key field); effective next power-on.</p>
+    <p class="m3only" style="display:none"><b>M3:</b> <i>Read coding</i> reads the 48-byte NCS record (block 0x3000, <code>22 30 00</code>) and decodes it (index MK60_M3 C08: variant, gearbox, brake models, steering curve, options) with its checksum. Writing the M3 record is not supported here.</p>
     <div class="row"><button onclick="readCoding()">Read coding</button>
       <button onclick="readCodingId()">Read coding ($22 30 00)</button></div>
     <div id="coding-out"></div><div id="coding-id-out"></div>
-    <div class="row"><label>row</label><input id="row" value="0" style="width:4em">
+    <div class="row z4only"><label>row</label><input id="row" value="0" style="width:4em">
       <label>field1</label><input id="field1" value="0" style="width:4em">
       <button class="danger" onclick="writeCoding()">Write coding</button></div>
-    <div class="note">Checksum = (row XOR field1) + 1, computed for you.</div></div></section>
+    <div class="note z4only">Checksum = (row XOR field1) + 1, computed for you.</div></div></section>
 
   <section id="valve"><div class="card">
     <h2>Valve calibration ($31 0x29 / 0x28, $33)</h2>
     <p class="warn">Actuates the valves and pump. Bench only. <b>Bleed the system first</b> (see Brake bleeding below): with air in the unit the valve calibration fails. Then run the outlet-valve learn (0x29), then the inlet (0x28); each is sent as <code>31 xx 00</code>.</p>
-    <div class="row"><button onclick="routine(0x29,'outlet learn')">Outlet-valve learn (0x29)</button>
+    <p class="m3only" style="display:none"><b>M3:</b> by BMW's SGBD, 0x29 is <i>Abgleich Analog MCI Ventile</i>, the calibration of the circuit valves (USV), and 0x28 <i>Abgleich Analog Einlassventil</i>, the inlet valves; both at standstill, brake released. The status is decoded from the SGBD's result table: 05 running, 03 done with a good result, 02 valid values stored, 04/08 error during the run, 06/07 error since ignition on, plus the cause (0x10 leak, 0x20 wheels turning, 0x30 brake pressed, 0x40 pressure late, 0x50 supply voltage).</p>
+    <div class="row"><button onclick="routine(0x29,'0x29 learn')"><span class="z4only">Outlet-valve learn (0x29)</span><span class="m3only" style="display:none">Circuit-valve (MCI / USV) cal (0x29)</span></button>
       <button onclick="routine(0x28,'inlet learn')">Inlet-valve learn (0x28)</button>
-      <button onclick="rstatus(0x29)">Outlet status</button><button onclick="rstatus(0x28)">Inlet status</button></div>
+      <button onclick="rstatus(0x29)"><span class="z4only">Outlet status</span><span class="m3only" style="display:none">Circuit-valve status</span></button><button onclick="rstatus(0x28)">Inlet status</button></div>
     <div id="valve-out"></div></div></section>
 
   <section id="bleed"><div class="card">
     <h2>Brake bleeding ($30 10 07)</h2>
-    <p class="warn">Runs the bleeding sequence: 104 valve / pump frames per side, about a minute. Runs the pump and pulses the valves. Bleeder screws of that side open, reservoir topped up, pedal pressure as per the procedure. On the M3 the same sequence is sent over CAN; unverified on that module.</p>
+    <p class="warn">Runs the bleeding sequence: 104 valve / pump frames per side, about a minute. Runs the pump and pulses the valves. Bleeder screws of that side open, reservoir topped up, pedal pressure as per the procedure. On the M3 the frames are the ones in BMW's own M3 bleed jobs (DSC_87 <code>NA_ENTLUEFTUNG_LI/RE/VA/HA_DX</code>); the repeat counts and pauses are the Z4's. The M3 refuses the test (NRC 0x22) while a fault has valves switched off or a pump fault is set.</p>
     <div class="row"><button class="danger" onclick="bleed('left')">Bleed left side (FL + RL)</button>
       <button class="danger" onclick="bleed('right')">Bleed right side (FR + RR)</button>
+      <button class="danger m3only" style="display:none" onclick="bleed('front')">Bleed front axle (FL + FR)</button>
+      <button class="danger m3only" style="display:none" onclick="bleed('rear')">Bleed rear axle (RL + RR)</button>
       <button onclick="bleedStop()" disabled>Stop</button>
       <label>pause</label><input id="bleed-pause" value="200" style="width:4em" title="ms between frames"><span class="mut">ms</span></div>
     <div id="bleed-out"></div>
-    <p>Single wheel, one-shot (<code>30 10 07 00 00 FF &lt;valves&gt; 10</code>): inlet + outlet valves of that wheel with the pump. Unverified.</p>
+    <p>Single wheel, one-shot (<code>30 10 07 00 00 FF &lt;valves&gt; 10</code>): inlet + outlet valves of that wheel with the pump. Unverified. <span class="m3only" style="display:none">On the M3 it is sent as <code>30 10 07 00 00 00 &lt;valves&gt; 10</code>, which the firmware runs at once for 2 s.</span></p>
     <div class="row"><button class="danger" onclick="actuate('FL')">FL</button><button class="danger" onclick="actuate('FR')">FR</button>
       <button class="danger" onclick="actuate('RL')">RL</button><button class="danger" onclick="actuate('RR')">RR</button>
       <button onclick="actuateOff()">All off</button></div></div></section>
@@ -151,10 +155,12 @@
   <section id="sensor"><div class="card">
     <h2>Sensor offset calibration ($31 0x20–0x24)</h2>
     <p>Stationary required (NRC 0x22 if not ready). On the Z4 GT3, steering zero (0x21) also needs the SZL and the CAN key handshake.</p>
+    <p class="m3only" style="display:none"><b>M3:</b> each routine is refused (NRC 0x22) until the module reports it ready (stationary, no pressure). Only steering zero (0x21) has a result: its status button reads <code>33 21</code> (running, done, or not done); the others are accepted and run in the background.</p>
     <div class="row"><button onclick="routine(0x20,'master press')">Master-pressure offset (0x20)</button>
       <button onclick="routine(0x21,'steering zero')">Steering zero (0x21)</button>
       <button onclick="routine(0x22,'lat accel')">Lateral-accel offset (0x22)</button>
-      <button onclick="routine(0x24,'long accel')">Longitudinal-accel offset (0x24)</button></div>
+      <button onclick="routine(0x24,'long accel')">Longitudinal-accel offset (0x24)</button>
+      <button class="m3only" style="display:none" onclick="rstatus(0x21)">Steering zero status</button></div>
     <div id="sensor-out"></div></div></section>
 
   <section id="mem">

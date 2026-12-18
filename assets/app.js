@@ -37,6 +37,7 @@ if ($("#target")) {
     mode.querySelector('option[value="pcan"]').disabled = !m3;
     if (mode.value !== "mock") mode.value = m3 ? "pcan" : "serial";
     document.querySelectorAll(".m3only").forEach(el => { el.style.display = m3 ? "" : "none"; });
+    document.querySelectorAll(".z4only").forEach(el => { el.style.display = m3 ? "none" : ""; });
     log(`target: ${cfg.label} (${m3 ? "CAN" : "K-line KWP"})`);
   };
 }
@@ -85,7 +86,7 @@ async function connect() {
   if (pcan) { log("close the CAN adapter test first: it has the adapter open", "bad"); return; }
   const t = mode === "serial" ? new WebSerialKwp(parseInt($("#baud").value), cfg.proto)
     : mode === "pcan" ? new PcanKwp()
-    : new MockKwp();
+    : new MockKwp(target);
   if (mod) {                       // reconnecting: free the previous port or adapter first
     try { await mod.t.close(); } catch (e) { /* already gone */ }
     mod = null;
@@ -182,7 +183,7 @@ async function readDtcs() {
         : `<span class="mut">${mod.target === "m3" ? "not in the M3 fault-text table" : "no decode table for this target"}</span>`;
       h += `<tr><td>0x${d.dtc}</td><td>0x${d.status.toString(16)} ${st}</td><td class="${lc}">${lt}</td><td>${rows}</td></tr>`;
     });
-    h += `</table><div class="note" style="color:var(--mut)">status 0x40 = fault currently present; "depends" = the DTC is shared by several internal faults and only some of them switch ABS off.${mod.target === "m3" ? " M3 texts are BMW's fault-location texts (DSC SGBD); which faults switch ABS off or light the lamp is not traced for the M3." : ""}</div>`;
+    h += `</table><div class="note" style="color:var(--mut)">status 0x40 = fault currently present; "depends" = the DTC is shared by several internal faults and only some of them switch ABS off.${mod.target === "m3" ? " M3 effects are measured on the M3 fault reaction code (see README); its lamp column is the ABS warning lamp on CAN." : ""}</div>`;
     if (!j.count) h = `<p class="ok">no stored faults</p>`;
     $("#dtcs").innerHTML = h;
     log(`read ${j.count} DTC(s)`);
@@ -197,13 +198,9 @@ const PART_TXT = { ok: "no fault", off: "fault present", maybe: "possible fault"
 
 async function readStatus() {
   const out = $("#status-out");
-  if (mod.target !== "z4") {
-    out.innerHTML = `<p class="warn">The status check needs the Z4 GT3 fault decode; the M3's codes are decoded to BMW's fault texts on the Faults tab, but their effects are not traced.</p>`;
-    return;
-  }
   try {
     const j = await mod.readDtcs();
-    const st = systemStatus(j.dtcs);
+    const st = systemStatus(j.dtcs, mod.target);
     const whyTxt = w => w.length ? `<span class="mut"> - DTC ${w.map(x => `0x${x.dtc}${x.state === "stored" ? " (stored)" : ""}`).join(", ")}</span>` : "";
     const row = (name, state, note, why) => {
       const [t, c] = STATE_TXT[state];
@@ -212,7 +209,7 @@ async function readStatus() {
     let h = `<table class="st-func"><tr><th>function</th><th>state</th><th>why</th></tr>`;
     st.funcs.forEach(f => {
       h += row(f.name, f.state, f.note, whyTxt(f.why));
-      if (f.key === "tcs")   // DSC sits after traction control: it is off in the code, whatever the faults
+      if (f.key === "tcs" && mod.target === "z4")   // DSC sits after traction control: it is off in the code, whatever the faults
         h += row("DSC (yaw stability / AYC)", "na", "disabled in the GT3 code in every mode, with or without the sensors", "");
     });
     h += `</table>`;
@@ -279,9 +276,32 @@ async function clearDtcs() {
   }
 }
 
+// M3: the decoded NCS record (block 0x3000)
+function m3CodingHtml(j) {
+  if (!j.raw || j.raw.length < 48) return `<p class="bad">expected 48 bytes, got ${j.len}</p>`;
+  if (j.blank) return `<p class="warn">coding blank (never coded): ${fmt(j.raw.slice(0, 8))} ...</p>`;
+  const yn = v => v ? "yes" : "no";
+  const rows = [
+    ["checksum", `0x${j.ck.toString(16).padStart(2, "0")} <span class="${j.ok ? "ok" : "bad"}">${j.ok ? "valid" : "BAD (raises 0xC0040, coding cleared at start-up)"}</span>`],
+    ["variant (M3_BAUART)", `${j.variant}: ${j.variantName}`],
+    ["gearbox (M3_GETRIEBE)", `${j.gearbox}: ${j.gearboxName}`],
+    ["brake model front / rear", `${j.brakeFront} / ${j.brakeRear} <span class="mut">(0 standard, 1 GTS)</span>`],
+    ["steering curve", `${j.steeringCurve} <span class="mut">(0 E90, 2 E92 / E93)</span>`],
+    ["DSC can be switched off", yn(j.dscOffAllowed)], ["lateral EBD (Competition)", yn(j.latEbd)],
+    ["US vehicle / M Dynamic USA", `${yn(j.usVehicle)} / ${yn(j.mdynamicUsa)}`], ["RPA", yn(j.rpa)], ["MSA", yn(j.msa)],
+  ];
+  return `<table>${rows.map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join("")}</table>` +
+         `<div class="note mut">bytes 0-17: ${fmt(j.raw.slice(0, 18))}<br>bytes 18-47: ${fmt(j.raw.slice(18))}</div>`;
+}
+
 async function readCoding() {
   try {
     const j = await mod.readCoding();
+    if (j.m3) {
+      $("#coding-out").innerHTML = m3CodingHtml(j);
+      log(j.raw && j.raw.length >= 48 ? `M3 coding: variant ${j.variant} (${j.variantName}), gearbox ${j.gearboxName}, checksum ${j.ok ? "valid" : "BAD"}` : "M3 coding: short answer", j.ok ? "ok" : "warn");
+      return;
+    }
     $("#coding-out").innerHTML =
       `<table><tr><th>checksum</th><th>row</th><th>field1</th><th>cksum</th></tr>` +
       `<tr><td>0x${j.ck.toString(16)}</td><td>${j.row}</td><td>${j.f1}</td>` +
@@ -309,7 +329,8 @@ async function routine(rid, name) {
   try {
     await mod.routine(rid);
     log(`routine 0x${rid.toString(16)} (${name}) started`, "ok");
-    rstatus(rid);
+    if (mod.target !== "m3" || M3_RESULT_ROUTINES.includes(rid)) rstatus(rid);
+    else $("#sensor-out").innerHTML = `routine 0x${rid.toString(16)} (${name}): <span class="ok">accepted</span> <span class="mut">(the M3 has no result service for it; NRC 0x22 means not stationary or not ready)</span>`;
   } catch (e) {
     log("routine: " + e.message, "bad");
   }
@@ -319,6 +340,12 @@ async function rstatus(rid) {
   try {
     const j = await mod.rstatus(rid);
     const el = $("#" + ($("#valve").classList.contains("active") ? "valve" : "sensor") + "-out");
+    if (j.text !== undefined) {                     // M3: decoded from the SGBD's result tables
+      const c = j.running ? "warn" : j.ok ? "ok" : j.st === null ? "mut" : "bad";
+      el.innerHTML = `routine 0x${rid.toString(16)}: <span class="${c}">${j.st !== null ? "0x" + j.st.toString(16).padStart(2, "0") + " " : ""}${j.text}</span>`;
+      log(`routine 0x${rid.toString(16)}: ${j.text}`, c === "mut" ? "" : c);
+      return;
+    }
     const state = j.done ? 'done' : j.running ? 'running' : 'idle';
     el.innerHTML = `routine 0x${rid.toString(16)}: <span class="${j.done ? 'ok' : 'warn'}">0x${j.st.toString(16)} ${state}</span>`;
     log(`routine 0x${rid.toString(16)} status 0x${j.st.toString(16)}`);
@@ -362,7 +389,7 @@ function bleedButtons(running) {
 async function bleed(side) {
   if (bleedRun) return;
   const label = BLEED_SIDES[side].label, target = ($("#target") || {}).value || "z4";
-  const warn = target === "m3" ? "\n\nThis sequence has not been verified on the M3 module." : "";
+  const warn = target === "m3" ? "\n\nThe frames are the M3 SGBD's own bleed job; the repeat counts and pauses are the Z4's, not yet confirmed on the M3." : "";
   if (!confirm(`Bleed the ${label} circuits? Runs the pump and pulses the valves for about ${Math.round(104 * (0.35 + (+$("#bleed-pause").value || 0) / 1000))} s. ` +
                `Bleeder screws on that side open, reservoir topped up, pedal pressure as per the procedure.${warn}`)) return;
   bleedRun = { stop: false };
@@ -386,8 +413,10 @@ async function bleed(side) {
       log(`bleeding ${label} complete`, "ok");
     }
   } catch (e) {
-    out.innerHTML = `<span class="bad">${e.message}</span>`;
-    log("bleed: " + e.message, "bad");
+    const why = (mod.target === "m3" && e.nrc === 0x22)
+      ? " - the M3 refuses the actuator test while a fault has valves switched off or a pump fault is set (clear the faults; on a bench the wheel-speed sensors must be connected)" : "";
+    out.innerHTML = `<span class="bad">${e.message}${why}</span>`;
+    log("bleed: " + e.message + why, "bad");
     try { await mod.actuateOff(); } catch (e2) { /* the module times the override out itself */ }
   } finally {
     bleedRun = null;
@@ -404,9 +433,10 @@ async function actuate(wheel) {
   try {
     const r = await mod.actuate(wheel);
     $("#bleed-out").innerHTML = `<span class="ok">${wheel} actuated (valves 0x${r.valves.toString(16)}, pump)</span>`;
-    log(`actuate ${wheel}: 30 10 07 00 00 FF ${r.valves.toString(16).padStart(2, '0')} 10`, "ok");
+    log(`actuate ${wheel}: 30 10 07 00 00 ${mod.target === "m3" ? "00" : "FF"} ${r.valves.toString(16).padStart(2, '0')} 10`, "ok");
   } catch (e) {
-    log("actuate: " + e.message, "bad");
+    const why = (mod.target === "m3" && e.nrc === 0x22) ? " - refused while a fault has valves switched off or a pump fault is set" : "";
+    log("actuate: " + e.message + why, "bad");
   }
 }
 
