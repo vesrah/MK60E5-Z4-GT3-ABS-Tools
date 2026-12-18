@@ -27,6 +27,7 @@
     <span class="m3only" style="display:none"><label>UID</label><input id="uid" value="273c" title="level-5 user id (ASCII, or 0x-prefixed hex)" style="width:3.5em"></span>
     <span class="m3only" style="display:none"><label>W564</label><input id="w564" placeholder="auto" title="level-5 W564 (4 bytes hex); blank reads it from $1A 89" style="width:4.5em"></span>
     <button class="primary" onclick="connect()">Connect</button>
+    <label title="log every request and answer in the transaction log"><input type="checkbox" id="trace"> log frames</label>
   </div>
   <div class="bar">
     <button onclick="enableCcp()" title="10 87, then $27 FB/FC with the CCP key (0x7E), then 31 31 01">Unlock: Enable CCP</button>
@@ -131,7 +132,7 @@
   <section id="valve"><div class="card">
     <h2>Valve calibration ($31 0x29 / 0x28, $33)</h2>
     <p class="warn">Actuates the valves and pump. Bench only. <b>Bleed the system first</b> (see Brake bleeding below): with air in the unit the valve calibration fails. Then run the outlet-valve learn (0x29), then the inlet (0x28); each is sent as <code>31 xx 00</code>.</p>
-    <p class="m3only" style="display:none"><b>M3:</b> by BMW's SGBD, 0x29 is <i>Abgleich Analog MCI Ventile</i>, the calibration of the circuit valves (USV), and 0x28 <i>Abgleich Analog Einlassventil</i>, the inlet valves; both at standstill, brake released. The status is decoded from the SGBD's result table: 05 running, 03 done with a good result, 02 valid values stored, 04/08 error during the run, 06/07 error since ignition on, plus the cause (0x10 leak, 0x20 wheels turning, 0x30 brake pressed, 0x40 pressure late, 0x50 supply voltage).</p>
+    <p class="m3only" style="display:none"><b>M3:</b> by BMW's SGBD, 0x29 is <i>Abgleich Analog MCI Ventile</i>, the calibration of the circuit valves (USV), and 0x28 <i>Abgleich Analog Einlassventil</i>, the inlet valves; both at standstill, brake released. The status can be read at any time, without running a calibration: the tool opens the session (<code>10 87</code>, standstill) if needed. With nothing run since ignition on it reports the stored values: 02 valid values stored, 01 none (e.g. after a VIN change), 06/07 stored values bad. Otherwise: 05 running, 03 done with a good result, 02 valid values stored, 04/08 error during the run, 06/07 error since ignition on, plus the cause (0x10 leak, 0x20 wheels turning, 0x30 brake pressed, 0x40 pressure late, 0x50 supply voltage).</p>
     <div class="row"><button onclick="routine(0x29,'0x29 learn')"><span class="z4only">Outlet-valve learn (0x29)</span><span class="m3only" style="display:none">Circuit-valve (MCI / USV) cal (0x29)</span></button>
       <button onclick="routine(0x28,'inlet learn')">Inlet-valve learn (0x28)</button>
       <button onclick="rstatus(0x29)"><span class="z4only">Outlet status</span><span class="m3only" style="display:none">Circuit-valve status</span></button><button onclick="rstatus(0x28)">Inlet status</button></div>
@@ -186,9 +187,9 @@
   <div class="card"><h2>Transaction log</h2><div id="log"></div></div>
 </main>
 
-<script src="assets/kwp.js"></script>
-<script src="assets/pcan_usb.js"></script>
-<script src="assets/generator.js"></script>
-<script src="assets/app.js"></script>
+<script src="assets/kwp.js?v=2026-12-17c"></script>
+<script src="assets/pcan_usb.js?v=2026-12-17c"></script>
+<script src="assets/generator.js?v=2026-12-17c"></script>
+<script src="assets/app.js?v=2026-12-17c"></script>
 </body>
 </html>

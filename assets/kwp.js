@@ -1307,7 +1307,7 @@ function systemStatus(dtcs, target = "z4") {
 
 const NRCN = {0x10:"generalReject",0x11:"serviceNotSupported",0x12:"subFuncNotSupported",0x13:"wrongLength",0x22:"conditionsNotCorrect",0x31:"requestOutOfRange",0x33:"securityAccessDenied",0x35:"invalidKey",0x78:"responsePending"};
 const TGT=0x29, sleep=ms=>new Promise(r=>setTimeout(r,ms));
-class KwpError extends Error{constructor(nrc){super(`NRC 0x${nrc.toString(16)} ${NRCN[nrc]||'?'}`);this.nrc=nrc;}}
+class KwpError extends Error{constructor(nrc,sid){super(`NRC 0x${nrc.toString(16)} ${NRCN[nrc]||'?'}`+(sid!==undefined?` (7F ${sid.toString(16).padStart(2,'0').toUpperCase()} ${nrc.toString(16).padStart(2,'0').toUpperCase()})`:''));this.nrc=nrc;this.sid=sid;}}
 
 // ---- key algorithms (ported from kwp.py / kline_ident) ----
 const ror16 = (v, n) => ((v >>> n) | (v << (16 - n))) & 0xFFFF;
@@ -1492,7 +1492,7 @@ class WebSerialKwp {
     } else {
       body = (rx.length >= 5 && rx[0] === 0xB8) ? rx.slice(4, rx.length - 1) : rx;
     }
-    if (body.length && body[0] === 0x7F) throw new KwpError(body[2] || 0);
+    if (body.length && body[0] === 0x7F) throw new KwpError(body[2] || 0, body[1]);
     return body;
   }
 
@@ -1569,11 +1569,13 @@ class MockKwp {
     }
     if (s === 0x33) {                     // routine status (counts down to done)
       const r = p[1];
+      if (this.m3 && this.session !== 0x87) throw new KwpError(0x22);   // M3: adjustment services, opened by 10 87 only
       if (this.rout[r] > 0) this.rout[r]--;
       const done = (this.rout[r] || 0) === 0;
       if (this.m3) {
         if (r === 0x21) { if (!done) throw new KwpError(0x23); return [0x73, r, 1]; }
         if (r !== 0x28 && r !== 0x29) throw new KwpError(0x12);
+        if (this.rout[r] === undefined) return [0x73, r, 0x02];   // nothing run: the values loaded at power-up
         return [0x73, r, done ? 0x03 : 0x05];
       }
       return [0x73, r, done ? 2 : 1];
@@ -1849,9 +1851,25 @@ class Module {
   async rstatus(rid) {
     if (this.target === "m3") {
       if (!M3_RESULT_ROUTINES.includes(rid)) return { st: null, running: false, done: false, text: "the M3 gives no result for this routine" };
+      // $33 is an adjustment service on the M3 (session mask 0x10): outside the session it answers 7F 33 22.
+      // Only 10 87 opens it (its mode handshake runs kwp_session_pre_dispatch; 10 81 leaves the mask at 0x80),
+      // and it lapses about 5 s after the last request, except while a calibration is selected, which holds the
+      // idle timer. So ask first, and open 10 87 only when refused, to send no mode request mid-calibration.
+      const ask = () => this.t.request([0x33, rid]);
       let b;
       try {
-        b = await this.t.request([0x33, rid]);
+        try {
+          b = await ask();
+        } catch (e) {
+          if (e.nrc !== 0x22) throw e;
+          try {
+            await this.session(0x87);
+          } catch (e2) {
+            if (e2.nrc === 0x22) throw new Error("the M3 refused the adjustment session (10 87): the car must be stationary");
+            throw e2;
+          }
+          b = await ask();
+        }
       } catch (e) {
         if (e.nrc === 0x23) return { st: null, running: true, done: false, text: "running (routine not complete)" };
         throw e;

@@ -439,7 +439,7 @@ class PcanKwp {
         timeout = Math.max(timeout, K.PENDING_MS);
         continue;
       }
-      if (r[0] === 0x7F) throw new KwpError(r[2] || 0);
+      if (r[0] === 0x7F) throw new KwpError(r[2] || 0, r[1]);
       if (r[0] !== (p[0] | 0x40)) throw new Error(`mismatched response 0x${r[0].toString(16)} to service 0x${p[0].toString(16)}`);
       return r;
     }

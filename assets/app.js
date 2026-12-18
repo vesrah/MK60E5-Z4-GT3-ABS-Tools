@@ -4,6 +4,7 @@ const $ = s => document.querySelector(s);
 const hx = v => v ? parseInt(v.replace(/^0x/i, ''), 16) : 0;
 const fmt = a => Array.from(a, b => b.toString(16).padStart(2, '0')).join(' ');
 
+const BUILD = "2026-12-17c";   // shown at load: tells a cached page from the current one
 function log(m, c) {
   const d = $("#log"), t = new Date().toLocaleTimeString();
   d.innerHTML += `<div class="${c || ''}">[${t}] ${m}</div>`;
@@ -117,6 +118,20 @@ async function connect() {
     log("connect: " + e.message, "bad");
     return;
   }
+  // "log frames": every request and its answer (or refusal) in the transaction log
+  const req = t.request.bind(t), hx = a => Array.from(a, b => b.toString(16).padStart(2, "0").toUpperCase()).join(" ");
+  t.request = async p => {
+    const tr = $("#trace") && $("#trace").checked;
+    if (tr) log(`&rarr; ${hx(p)}`, "mut");
+    try {
+      const r = await req(p);
+      if (tr) log(`&larr; ${hx(r)}`, "mut");
+      return r;
+    } catch (e) {
+      if (tr) log(`&larr; ${e.nrc !== undefined ? `7F ${hx([e.sid ?? p[0], e.nrc])}` : e.message}`, "mut");
+      throw e;
+    }
+  };
   mod = new Module(t, keys, target, readAuth());
   setConnected(true);
   const how = t.kind === "can" ? "CAN" : cfg.proto === "kwp" ? "K-line" : "D-CAN serial";
@@ -537,3 +552,5 @@ async function pcanStop(note) {
     log("PCAN-USB closed");
   }
 }
+
+log(`tool build ${BUILD}`, "mut");
